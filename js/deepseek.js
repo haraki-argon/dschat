@@ -74,10 +74,15 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
         stream_options: { include_usage: true },
         max_tokens: options.maxTokens || 16000,
         temperature: options.temperature || 0.7,
-        extra_body: { "thinking": { "type": "disabled" } }
+        extra_body: {
+            thinking: {
+                type: options.thinkingMode === 'enabled' ? 'enabled' : 'disabled'
+            }
+        }
     };
 
     let fullContent = '';
+    let autoStopped = false;
     const controller = new AbortController();
     activeDeepSeekController = controller;
     const reportProgress = (status, outputTokens = 0, costOverride = null) => {
@@ -88,7 +93,10 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
                 outputTokens,
                 estimatedCost: costOverride ?? estimateDeepSeekCost(inputTokensEstimate, outputTokens, model),
                 pricing: getDeepSeekPricing(model),
-                hasContent: fullContent.trim().length > 0
+                hasContent: fullContent.trim().length > 0,
+                autoStopped,
+                contentClassified: autoStopped || fullContent.length >= 20 ||
+                    status === '回复完成' || status === '已停止请求'
             });
         }
     };
@@ -117,7 +125,6 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
         let usage = null;
         let buffer = '';
         let pendingUpdate = false;
-        let autoStopped = false;
 
         // 清空
         outputElement.innerText = '';
@@ -135,7 +142,6 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
                     } else {
                         outputElement.innerText = fullContent;
                     }
-                    outputElement.scrollTop = outputElement.scrollHeight;
                     pendingUpdate = false;
                 });
             } else {
@@ -146,7 +152,6 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
                     } else {
                         outputElement.innerText = fullContent;
                     }
-                    outputElement.scrollTop = outputElement.scrollHeight;
                     pendingUpdate = false;
                 }, 50);
             }
@@ -175,11 +180,13 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
                     const delta = json.choices?.[0]?.delta?.content;
                     if (delta) {
                         fullContent += delta;
+                        if (fullContent.slice(0, 20).includes('抱歉') || fullContent.slice(0, 20).includes('无法')) {
+                            autoStopped = true;
+                        }
                         // 先刷新进度，让首个有效文本可以被统计，即使随后触发自动中止。
                         scheduleUpdate();
                         reportProgress(`正在生成回复，已接收约 ${estimateTokenCount(fullContent)} tokens...`, estimateTokenCount(fullContent));
-                        if (fullContent.slice(0, 20).includes('抱歉') || fullContent.slice(0, 20).includes('无法')) {
-                            autoStopped = true;
+                        if (autoStopped) {
                             controller.abort();
                             break;
                         }
@@ -199,7 +206,6 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
         } else {
             outputElement.innerText = fullContent;
         }
-        outputElement.scrollTop = outputElement.scrollHeight;
 
         const outputTokens = usage?.completion_tokens || estimateTokenCount(fullContent);
         const estimatedCost = usage
@@ -223,7 +229,6 @@ async function chatWithDeepSeek(content, outputElement, options = {}) {
             } else {
                 outputElement.innerText = fullContent;
             }
-            outputElement.scrollTop = outputElement.scrollHeight;
             reportProgress(status, estimateTokenCount(fullContent));
             return { success: false, cancelled: true, autoStopped, error: status };
         }

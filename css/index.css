@@ -75,6 +75,24 @@ input[type="text"] {
     margin: 0.5rem 0 0.8rem 0;
 }
 
+select {
+    width: 100%;
+    border: 1px solid #dce1e9;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-family: inherit;
+    background-color: #fafbfc;
+    color: #0f172a;
+    margin: 0 0 0.8rem 0;
+}
+
+select:focus {
+    outline: none;
+    border-color: #7c8ba0;
+    background-color: #ffffff;
+}
+
 #modelInput {
     margin: 0 0 0.8rem 0;
 }
@@ -159,7 +177,85 @@ body>button:last-of-type:hover {
     word-break: break-word;
     min-height: 3.5rem;
     transition: background 0.2s;
-    white-space: pre-wrap;
+    white-space: normal;
+}
+
+#content p {
+    margin-bottom: 0.9em;
+}
+
+#content h1,
+#content h2,
+#content h3,
+#content h4,
+#content h5,
+#content h6 {
+    margin: 1.1em 0 0.55em;
+    line-height: 1.35;
+}
+
+#content ul,
+#content ol {
+    margin: 0.5em 0 1em;
+    padding-left: 1.7em;
+}
+
+#content li + li {
+    margin-top: 0.25em;
+}
+
+#content blockquote {
+    margin: 0.9em 0;
+    padding: 0.1em 1em;
+    border-left: 3px solid #d3d8e1;
+    color: #475569;
+}
+
+#content pre {
+    margin: 0.9em 0;
+    padding: 0.9em 1em;
+    overflow-x: auto;
+    background: #eef1f5;
+    white-space: pre;
+}
+
+#content code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 0.9em;
+}
+
+#content :not(pre) > code {
+    padding: 0.1em 0.3em;
+    background: #eef1f5;
+}
+
+#content a {
+    color: #315f84;
+}
+
+#content table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 0.9em 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+#content th,
+#content td {
+    padding: 0.45em 0.7em;
+    border: 1px solid #dce1e9;
+}
+
+#content th {
+    background: #eef1f5;
+}
+
+#content hr {
+    margin: 1.2em 0;
+    border: 0;
+    border-top: 1px solid #dce1e9;
 }
 
 #content:empty::before {

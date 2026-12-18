@@ -7,7 +7,12 @@ function saveText(text) {
   URL.revokeObjectURL(a.href);
 }
 function save(){
-	let s1=document.querySelector("#user textarea").value;
-	let s2=document.querySelector("#user #content").innerHTML;
+	let promptInput = document.querySelector("#user textarea");
+	let s1 = typeof window.getComposedPrompt === 'function'
+		? window.getComposedPrompt()
+		: promptInput.value;
+	let s2 = typeof latestGeneratedContent === 'string'
+		? latestGeneratedContent
+		: document.querySelector("#user #content").innerText;
 	saveText(s1+"\n——————\n"+s2)
 }

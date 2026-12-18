@@ -1,54 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 
 <head>
 	<meta charset="utf-8" />
-	<title></title>
-	<link rel="stylesheet" href="css/index.css" />
+	<title>DEEPIN</title>
+	<link rel="stylesheet" href="css/workspace.css" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
+<body data-prompt-builder="true">
+	<main id="user" class="workspace">
+		<header class="workspace-header">
+			<div>
+				<h1>DEEPIN</h1>
+			</div>
+			<a href="old-version.html">旧版本页面</a>
+		</header>
 
-<body>
-	<div id="user">
-		<label for="modelInput">模型类型</label>
-		<input type="text" id="modelInput" value="deepseek-flash" placeholder="例如 deepseek-chat" />
-		<textarea name="" id="" cols="30" rows="10"></textarea>
-		<button id="submitButton" onclick="submit()">提交</button>
-		<button onclick="save()">保存文件</button>
-		<p id="okane">预计花费 0.00 元</p>
-		<div id="waitStats" aria-live="polite">
-			<div id="waitTimer">本次已等待 0 秒</div>
-			<div id="waitHistory">历史首个有效文本：暂无数据</div>
-		</div>
-		<p id="requestStatus" role="status" aria-live="polite">等待提交</p>
-		<p id="content"></p>
-		<label for="personNames">人物名称（逗号分隔）</label>
-		<input type="text" id="personNames" placeholder="例如：张三,李四,王五" />
-		<label for="dialogueFont">对话字体</label>
-		<input type="text" id="dialogueFont" placeholder="例如：宋体、Microsoft YaHei" />
+		<section class="prompt-section" aria-labelledby="promptHeading">
+			<div class="section-heading">
+				<div>
+					<h2 id="promptHeading">本次提示词</h2>
+				</div>
+				<div class="button-row">
+					<button id="addTextButton" type="button">添加文本</button>
+					<button id="savePromptButton" type="button">保存当前提示词为预设</button>
+				</div>
+			</div>
+			<ol id="promptItems" class="prompt-items" aria-live="polite"></ol>
+			<p id="promptMessage" role="status" aria-live="polite"></p>
+		</section>
 
-	</div>
-	<div id="presets">
-		<p>添加到解密区预设</p>
-	</div>
-	<div id="consets">
-		<p>处理到输入追加预设</p>
-	</div>
-	<div id="secret">
-		<textarea name="" id="" cols="30" rows="10"></textarea>
-		<input type="text" placeholder="key" />
-		<button onclick="jia()">加密</button>
-		<button onclick="jie()">解密</button>
-	</div>
-	<button onclick="showInputDialog()">修改秘钥</button>
+		<section class="preset-section" aria-labelledby="presetHeading">
+			<div class="section-heading">
+				<h2 id="presetHeading">预设库</h2>
+				<button id="newPresetButton" type="button">新增预设</button>
+			</div>
+			<div id="presetList" class="preset-list"></div>
+		</section>
 
+		<section class="settings-section" aria-label="请求设置">
+			<div class="settings-grid">
+				<div>
+					<label for="modelInput">模型类型</label>
+					<input type="text" id="modelInput" value="deepseek-flash" placeholder="例如 deepseek-chat" />
+				</div>
+				<div>
+					<label for="thinkingMode">思考模式</label>
+					<select id="thinkingMode">
+						<option value="disabled" selected>不思考</option>
+						<option value="enabled">思考</option>
+					</select>
+				</div>
+			</div>
+			<details class="personalization-settings">
+				<summary>文本标注设置</summary>
+				<div class="settings-grid">
+					<div>
+						<label for="personNames">人物名称</label>
+						<input type="text" id="personNames" placeholder="逗号分隔" />
+					</div>
+					<div>
+						<label for="dialogueFont">对话字体</label>
+						<input type="text" id="dialogueFont" placeholder="例如：宋体" />
+					</div>
+				</div>
+			</details>
+			<div class="button-row request-actions">
+				<button id="submitButton" type="button" onclick="submit()">提交</button>
+				<button type="button" onclick="save()">保存文件</button>
+				<button id="viewOutputButton" type="button" hidden>查看结果</button>
+			</div>
+			<div class="request-meta">
+				<p id="okane">预计花费 0.00 元</p>
+				<div id="waitStats" aria-live="polite">
+					<div id="waitTimer"></div>
+					<div id="waitHistory"></div>
+				</div>
+			</div>
+			<p id="requestStatus" role="status" aria-live="polite"></p>
+		</section>
+	</main>
+
+	<dialog id="outputDialog" class="output-dialog" aria-labelledby="outputHeading">
+		<header class="output-dialog-header">
+			<h2 id="outputHeading">生成结果</h2>
+			<div class="button-row">
+				<button id="outputStopButton" type="button" hidden>停止生成</button>
+				<button id="closeOutputButton" type="button" aria-label="关闭生成结果">关闭</button>
+			</div>
+		</header>
+		<div id="content"></div>
+	</dialog>
+
+	<dialog id="presetDialog" class="preset-dialog">
+		<form id="presetForm">
+			<h2 id="presetDialogHeading">新增预设</h2>
+			<label for="presetTitleInput">预设标题</label>
+			<input id="presetTitleInput" type="text" maxlength="120" required />
+			<label for="presetContentInput">预设内容</label>
+			<textarea id="presetContentInput" required></textarea>
+			<div class="button-row dialog-actions">
+				<button type="submit" class="primary-button">保存</button>
+				<button id="cancelPresetButton" type="button">取消</button>
+			</div>
+		</form>
+	</dialog>
+
+	<div id="secret" hidden>
+		<textarea></textarea>
+		<input type="text" />
+	</div>
+
+	<script src="js/verify.js"></script>
+	<script src="js/deepseek.js"></script>
+	<script src="js/secret.js"></script>
+	<script src="js/mainpage.js"></script>
+	<script src="js/prompt-builder.js"></script>
+	<script src="js/save.js"></script>
 </body>
-<script src="js/verify.js"></script>
-<script src="js/deepseek.js"></script>
-<script src="js/secret.js"></script>
-<script src="js/mainpage.js"></script>
-<script src="js/preset.js"></script>
-<script src="js/save.js"></script>
 
 </html>
